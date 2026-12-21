@@ -19,8 +19,10 @@ test('all living rooms preserve the rest of each furnished home, circulation and
       assert.deepEqual(items.filter(p=>p.floor!==1||p.x>=185),home.filter(p=>p.floor!==1||p.x>=185))
       const sofa=items.find(p=>p.type==='sofa')
       assert.deepEqual(conflicts({...sofa,open:true},items),['Coffee table'])
+      const extended=items.map(p=>p===sofa?{...sofa,open:true}:p)
       for(const area of [spot(141,48,36,90),spot(271,77,296,36),spot(473,166,40,90),spot(8,165,16,81)]){
         assert.deepEqual(conflicts(area,items),[],plan.name)
+        assert.deepEqual(conflicts(area,extended),[],plan.name+' with sleeper open')
       }
       const next=roundTrip(items)
       assert.equal(next.length,home.length)

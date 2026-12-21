@@ -7,7 +7,7 @@ export const livingPlans = [
   {name:'Beside the fireplace', tv:'entry', note:'A low screen straight ahead. The chaise sits on the window side.',
     sofa:[98,182,180], coffee:[114,142], swivel:[165,116,305], side:[26,191], lamp:[171,203], rug:[109,144]},
   {name:'Facing the mantel',tv:'mantel',note:'Turn the sectional toward the corner and watch from across the rug.',
-    sofa:[110,148,222], coffee:[91,103], swivel:[33,141,85], side:[55,198], lamp:[170,182], rug:[100,149]},
+    sofa:[106,151,222], coffee:[91,103], swivel:[33,141,85], side:[55,198], lamp:[170,182], rug:[100,149]},
   {name:'TV on the long wall',tv:'long',note:'Float the sofa with its back to the entry. The long wall gives the TV more room.',
     sofa:[117,128,0],coffee:[95,166],swivel:[48,171,99],side:[46,128],lamp:[65,204],rug:[119,162]},
   {name:'Window lounge',tv:'mantel',note:'Face the picture window. The sofa back separates conversation from dining.',
