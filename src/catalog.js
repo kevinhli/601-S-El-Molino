@@ -49,13 +49,44 @@ export function makeItem(type, floor, x, z, angle=0, changes={}) {
 export const presets = [
   { name:'Hosting', description:'Face the fireplace and TV, seat six for dinner and keep the window clear. Both desks share the loft, leaving a separate workout room.' },
   { name:'Overnight guests', description:'A full bed and dresser in the guest room, a loft gym and a desk on each floor.' },
-  { name:'Guest room + downstairs gym', description:'Keep both desks in the loft and seat six in the kitchen. Select the Peloton to take the weights out from under the stairs.' },
+  { name:'Guest room + downstairs gym', description:'A full bed, a 30″ closet aisle and two loft desks. Select the Peloton to take the weights out from under the stairs.' },
+  { name:'Twin guest room + gym', description:'A twin bed, slim nightstand and 36″ closet aisle. Keep both loft desks and the first-floor gym. Opens upstairs.',floor:2 },
   { name:'Empty home', description:'Start with just the walls, stairs and built-ins.' },
 ]
+
+// One shared dresser and rug. The slim full needs a shelf behind the bed
+// while the narrower twin leaves space for a small stand on the window side.
+function guestSet(twin){
+  return twin?[
+    makeItem('bed',2,463,175.5,180,{w:42,d:81,name:'Twin bed',color:'#8da69d'}),
+    makeItem('nightstand',2,489.5,206,180,{w:10,d:18,h:24,name:'Slim nightstand'}),
+    makeItem('tablelamp',2,489.5,209,180,{w:8,d:8,h:13,lift:24})
+  ]:[
+    makeItem('bed',2,464,168.5,180,{w:56,d:79,name:'Full bed',color:'#8da69d'}),
+    makeItem('custom',2,464,212.5,180,{name:'Headboard shelf',w:56,d:9,h:1.5,lift:44,color:'#a77852'}),
+    makeItem('tablelamp',2,444,212.5,180,{w:8,d:8,h:13,lift:45.5})
+  ]
+}
+
+// Offer the shortcut only when all three original pieces are in position.
+// Custom rooms still use the general bed size and placement controls.
+export function guestSwap(items,bed){
+  if(bed.type!=='bed'||bed.floor!==2||bed.x<406)return
+  const twin=bed.w===42
+  const current=guestSet(twin).map(sample=>items.find(i=>
+    ['type','floor','x','z','w','d','h','lift','angle'].every(key=>i[key]===sample[key])))
+  if(current[0]!==bed||!current.every(Boolean))return
+  const next=guestSet(!twin)
+  return items.map(i=>{
+    const pos=current.indexOf(i)
+    return pos<0?i:{...next[pos],id:i.id,color:i.color}
+  })
+}
+
 export function preset(index=0) {
   const items=[]
-  if (index===3) return items
-  const downstairsGym=index===2
+  if (index===4) return items
+  const downstairsGym=index===2||index===3
   let level=1
   const add = (type,x,z,angle=0,changes={})=>items.push(makeItem(type,level,x,z,angle,changes))
   // Keep the picture window at x=0 open. The TV shares the fireplace end
@@ -140,12 +171,8 @@ export function preset(index=0) {
     add('gymbench',353,182)
   }
   if(index){
-    // A slim full frame leaves 30 inches along the mirrored closet. The
-    // shelf behind the headboard replaces a nightstand in that aisle.
     add('rug',451,162,0,{name:'Guest room rug',w:82,d:95,color:'#ded0b8'})
-    add('bed',464,168.5,180,{w:56,d:79,name:'Full bed',color:'#8da69d'})
-    add('custom',464,212.5,180,{name:'Headboard shelf',w:56,d:9,h:1.5,lift:44,color:'#a77852'})
-    add('tablelamp',444,212.5,180,{w:8,d:8,h:13,lift:45.5})
+    items.push(...guestSet(index===3))
     add('dresser',484,94,270,{name:'Guest dresser',w:40,d:19,h:31})
     add('plant',484,86,0,{name:'Dresser plant',w:12,d:12,h:15,lift:31})
   }

@@ -2,7 +2,7 @@ import './style.css'
 import { createElement, Undo2,Redo2,CloudCheck,Box,PanelsTopLeft,CircleHelp,FolderOpen,Download,ChevronDown,PanelLeftClose,PanelLeftOpen,Armchair,Layers,Search,RotateCw,Copy,Trash2,Layers2,BoxSelect,Maximize,MousePointer2,Hand,Ruler,Tags,Minus,Plus,Scan,Check,ArrowLeft,X,FlipHorizontal2,BedDouble,FileJson,Image,Upload,Archive,Focus,ArrowRightLeft,House,Trees,CarFront,Eye,SquareDashed } from 'lucide'
 import { createView } from './view.js'
 import { storage, gymBay } from './storage.js'
-import { catalog, byType, makeItem, preset, presets, dimensions, sizeLabel, uid, clamp, parseLayout } from './catalog.js'
+import { catalog, byType, makeItem, preset, presets, dimensions, sizeLabel, uid, clamp, parseLayout, guestSwap } from './catalog.js'
 import { conflicts, constrain, nearestWall, fireplaceMount, isFireplaceMount, adjacentWallMount } from './placement.js'
 import { livingPlans, livingPreview, livingDiagram } from './living.js'
 
@@ -351,6 +351,11 @@ function updatePanel(){
     options.unshift(button('mantel',above?'Move beside fireplace':'Try above fireplace','ArrowRightLeft'))
     options.push(`<p class="fine">Screen center · ${sizeLabel(i.lift+i.h/2)} above floor. ${above?'High for seated viewing. This preview cannot verify heat clearance or mounting support.':'Check usable wall width and mounting support on site.'}</p>`)
   }
+  if(guestSwap(items,i)){
+    const twin=i.w===42
+    options.push(button('guest-swap',twin?'Try full bed + shelf':'Try twin + nightstand','ArrowRightLeft'),
+      `<p class="fine">${twin?'36':'30'}″ along the mirrored closet. Switch the bed, bedside surface and lamp together.</p>`)
+  }
   if(i.type==='bed')options.push(`<select id="bedsize" aria-label="Bed size"><option value="">Choose a frame size</option>${['Twin','Full','Queen','King'].map(n=>'<option>'+n+'</option>').join('')}</select>`)
   panel.innerHTML=`<div class="section-heading" data-sel="${i.id}">${button('back',placed?'On floor':'Catalog','ArrowLeft','back')}<button title="Focus on item" data-action="focus">${icon('Focus')}</button></div>
     <div class="detail-head"><img src="${thumb(i)}" alt=""><div><input data-key="name" value="${escapeHTML(i.name)}" aria-label="Item name" maxlength="50"><small>${dimensions(i)}</small></div></div>
@@ -462,7 +467,7 @@ function help(){
     </div>
     <h3>Planning for guests</h3>
     <p>Choose Compare on the first floor to preview five living rooms. Try each in 3D or 2D. Apply layout moves the seating group, folds the sleeper and adds any missing starter pieces. You can undo it.</p>
-    <p>Hosting seats six in the living area and two at the kitchen table. Select the HÄRLANDA to open the sleeper, then use Move coffee table aside. Both guest layouts put a slim full bed upstairs. Choose Guest room + downstairs gym to keep both desks in the loft.</p>
+    <p>Hosting seats six in the living area and two at the kitchen table. Select the HÄRLANDA to open the sleeper, then use Move coffee table aside. Choose a guest layout and select the upstairs guest bed to swap a slim full and shelf for a twin and nightstand. Both downstairs gym layouts keep the two desks in the loft.</p>
     <p>Select the first-floor Peloton or open Storage to take out and put away equipment. Check the cupboard opening, sill, inside depth and base support. Only try the tall closet if your bench folds for storage. Allow <a href="https://www.onepeloton.com/bike-redesign" target="_blank" rel="noreferrer">24 inches around the bike</a>.</p>
     <p>Select a first-floor Wall TV to compare mounting positions. The mantel view is illustrative. Check wall width, heat limits and support with an installer. <a href="https://www.samsung.com/us/support/answer/ANS10006945/" target="_blank" rel="noreferrer">TV mounting guidance</a></p>
     <p>These layouts assume the fireplace is off. Before using it, check the fireplace instructions and keep anything that can burn <a href="https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/heating/" target="_blank" rel="noreferrer">at least 3 feet away</a>. The planner checks overlaps only.</p>
@@ -510,7 +515,7 @@ function run(action,value,b){
     case 'layouts':showLayouts();break
     case 'preset':
       modal.close()
-      edit(()=>{items=preset(+value);notes={};storing=false;moveTo(1);view.reset()})
+      edit(()=>{items=preset(+value);notes={};storing=false;moveTo(presets[value].floor||1);view.reset()})
       notify(presets[value].name+' layout loaded')
       break
     case 'load-copy':{
@@ -612,6 +617,13 @@ function run(action,value,b){
     case 'rotate':if(i)change({angle:(i.angle+(value==='reverse'?45:315))%360});break
     case 'flip':change({flipped:!i.flipped});break
     case 'sleeper':change({open:!i.open});break
+    case 'guest-swap':{
+      const next=guestSwap(items,i)
+      if(!next)break
+      if(next.some((piece,j)=>piece!==items[j]&&conflicts(piece,next).length))return notify('Clear the space beside the guest bed first.')
+      edit(()=>{items=next})
+      break
+    }
     case 'color':change({color:value});break
     case 'defaults':{
       const {w,h,d,color}=byType[i.type];change({w,h,d,color});break

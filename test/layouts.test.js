@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { preset, makeItem, parseLayout } from '../src/catalog.js'
+import { preset, makeItem, parseLayout, guestSwap } from '../src/catalog.js'
 import { livingPlans, livingPreview } from '../src/living.js'
 import { conflicts } from '../src/placement.js'
 
@@ -8,7 +8,7 @@ const spot=(x,z,w,d,floor=1)=>makeItem('custom',floor,x,z,0,{w,d,h:64})
 const roundTrip=items=>parseLayout(JSON.stringify({version:1,items}))
 
 test('all living rooms preserve the rest of each furnished home, circulation and sleeper space',()=>{
-  for(const index of [0,1,2]){
+  for(const index of [0,1,2,3]){
     const home=preset(index)
     const original=structuredClone(home)
     for(const plan of livingPlans){
@@ -39,6 +39,22 @@ test('the guest room fits a slim full bed and leaves the mirrored closet accessi
     assert.deepEqual(conflicts(spot(437,86,36,40,2),items),[])
     assert.deepEqual(conflicts(spot(397,86,34,40,2),items),[])
   }
+})
+
+test('twin guest room adds six inches of closet space and swaps just the three bedside pieces',()=>{
+  const items=roundTrip(preset(3))
+  const bed=items.find(i=>i.name==='Twin bed')
+  assert.equal(bed.w,42)
+  assert.deepEqual(conflicts(spot(424,162,36,110,2),items),[])
+  assert.equal(items.find(i=>i.type==='bike').floor,1)
+  const full=guestSwap(items,bed)
+  assert.equal(full.filter((i,j)=>i!==items[j]).length,3)
+  assert.equal(full.find(i=>i.id===bed.id).name,'Full bed')
+  const back=guestSwap(full,full.find(i=>i.id===bed.id))
+  assert.deepEqual(back,items)
+  for(const i of full)assert.deepEqual(conflicts(i,full),[])
+  bed.x--
+  assert.equal(guestSwap(items,bed),undefined)
 })
 
 test('weights retain their floor position while hidden and the bike has 24 inches around it',()=>{

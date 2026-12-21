@@ -8,7 +8,8 @@ You can also [download the standalone HTML](https://github.com/kevinhli/601-S-El
 
 - **Hosting** faces the HÄRLANDA toward the fireplace and a TV on the adjacent wall. A low side table keeps the window view open. The main table seats six, with a breakfast table for two in the kitchen. Open the sleeper and choose **Move coffee table aside** to tuck it by the chaise. Upstairs, the primary bedroom has a queen bed and bench, the loft has two workstations, and the second bedroom is a gym.
 - **Overnight guests** puts a full bed in the second bedroom, moves the gym into the loft and separates the desks.
-- **Guest room + downstairs gym** keeps both desks upstairs and puts the bike and workout bench opposite the stair cupboards. Six chairs fit snugly around the kitchen table. Both guest layouts use a 56″ × 79″ full bed frame and a shelf behind the headboard to leave about 30″ of access along the mirrored closet.
+- **Guest room + downstairs gym** keeps both desks upstairs and puts the bike and workout bench opposite the stair cupboards. Six chairs fit snugly around the kitchen table. The 56″ × 79″ full bed frame and shelf behind the headboard leave about 30″ of access along the mirrored closet.
+- **Twin guest room + gym** opens upstairs. The 42″ × 81″ twin frame makes space for a slim nightstand and leaves 36″ along the closet. Select the guest bed in any unmodified guest setup to switch between the full and twin arrangements without changing the rest of the home.
 - **Empty home** keeps the architecture and built-ins. Add pieces at your own dimensions.
 
 Choose a starter under **Layouts**. You can undo a switch or save a named copy first. Use the floor menu to visit both floors, the front and back outdoor areas, and the garage. **Storage** opens numbered locations with editable suggestions. The laundry note can place a sample washer and dryer together.

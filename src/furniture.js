@@ -311,7 +311,7 @@ function side(m) {
   m.lathe(0, 0, 0, [[0, 17.6], [7.7, 17.6], [8.8, 18.1], [9, 19.45], [8.6, 20], [0, 20]], m.c, 'wood')
 }
 
-function bed(m) {
+function bed(m, { w }) {
   const c = m.c
   for (const s of sides) {
     for (const t of sides) m.disk(s * 27, 2.5, t * 38, 1.48, 5, walnut, 'wood', 1.8)
@@ -321,9 +321,10 @@ function bed(m) {
   m.box(0, 17.8, 2.2, 60, 10, 78, 2, '#ece6d9', 'cloth')
   m.box(0, 22.45, 10, 64, 5.9, 66, 2.8, porcelain, 'cloth')
   m.pad(0, 25.2, -14.9, 63, 3.6, 11.7, '#f6efdf', null, 7)
-  for (const s of sides) {
-    m.pad(14.6 * s, 29.1, -30, 29.2, 17.2, 8.3, linen, [-0.39, -0.03 * s, 0], 4.2)
-    m.pad(14.3 * s, 27.6, -23, 28.6, 12.7, 7.1, porcelain, [-0.57, -0.065 * s, -0.04 * s], 3.9)
+  const single=w<=46
+  for (const s of single?[0]:sides) {
+    m.pad(14.6 * s, 29.1, -30, single?43:29.2, 17.2, 8.3, linen, [-0.39, -0.03 * s, 0], 4.2)
+    m.pad(14.3 * s, 27.6, -23, single?40:28.6, 12.7, 7.1, porcelain, [-0.57, -0.065 * s, -0.04 * s], 3.9)
   }
   m.pad(0, 28.8, -17.7, 28, 10.5, 6.8, c, [-0.44, 0, 0], 4)
   // Folded blanket at the foot, with a fine contrasting selvedge.
