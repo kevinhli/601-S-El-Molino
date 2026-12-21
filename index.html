@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>El Molino · Home planner</title>
+  <link rel="icon" type="image/svg+xml" href="./src/mark.svg">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./src/mark.svg" width="36" height="36" alt="">El Molino</div>
+  <span class="divider"></span>
+  <div class="history">
+    <button data-action="undo" title="Undo (Ctrl Z)"><i>Undo2</i></button>
+    <button data-action="redo" title="Redo (Ctrl Shift Z)"><i>Redo2</i></button>
+  </div>
+  <div id="saved" title="Layouts are stored in this browser"><i>CloudCheck</i><span>Saved locally</span></div>
+  <nav class="modes" aria-label="View">
+    <button data-action="3d" aria-pressed="true"><i>Box</i>3D<span>View</span></button>
+    <button data-action="2d" aria-pressed="false"><i>PanelsTopLeft</i>2D<span>Plan</span></button>
+  </nav>
+  <div class="right">
+    <button data-action="help" title="Help & shortcuts (?)"><i>CircleHelp</i></button>
+    <span class="divider"></span>
+    <button data-action="layouts" title="Manage layouts"><i>FolderOpen</i><span>Layouts</span></button>
+    <button class="primary" data-action="export" title="Export or import"><i>Download</i><span>Export</span><i>ChevronDown</i></button>
+  </div>
+</header>
+<main>
+  <aside id="sidebar">
+    <div id="library">
+      <div class="sidebar-top">
+        <div class="section-heading"><h1>Furniture</h1><button data-action="collapse" title="Hide furniture"><i>PanelLeftClose</i></button></div>
+        <div class="tabs">
+          <button data-action="catalog" aria-pressed="true"><i>Armchair</i>Catalog</button>
+          <button data-action="placed" aria-pressed="false"><i>Layers</i>On floor<span id="count"></span></button>
+        </div>
+        <div class="search"><i>Search</i><input type="search" id="search" placeholder="Search furniture" aria-label="Search furniture" autocomplete="off"></div>
+        <div class="filters">
+          <button data-action="category"><span id="category">All categories</span><i>ChevronDown</i></button>
+          <span id="total"></span>
+        </div>
+      </div>
+      <div id="catalog"></div>
+    </div>
+    <div id="inspector" hidden></div>
+  </aside>
+  <section id="stage" aria-label="Interactive home">
+    <canvas id="view" tabindex="0" aria-label="Drag to orbit, drag furniture to move it and scroll to zoom. Press question mark for more controls."></canvas>
+    <svg id="overlay" aria-hidden="true"></svg><div id="labels"></div>
+    <div id="quick" class="tools" hidden>
+      <button data-action="rotate" title="Rotate 45° (R)"><i>RotateCw</i></button>
+      <button data-action="copy" title="Duplicate (Ctrl D)"><i>Copy</i></button>
+      <button data-action="remove" title="Delete"><i>Trash2</i></button>
+    </div>
+    <div class="stage-left">
+      <button class="surface" id="expand" data-action="expand" title="Show furniture"><i>PanelLeftOpen</i></button>
+      <button class="surface" data-action="floor"><i>Layers2</i><span id="floor">First floor</span><i>ChevronDown</i></button>
+      <button class="surface" data-action="storage" aria-pressed="false" title="Storage ideas"><i>Archive</i><span>Storage</span></button>
+    </div>
+    <div class="stage-right">
+      <button class="surface" data-action="walls"><i>BoxSelect</i><span id="wall">Cutaway</span><i>ChevronDown</i></button>
+      <button class="surface" data-action="full" title="Full screen"><i>Maximize</i></button>
+    </div>
+    <button id="compass" data-action="fit" title="Reset orientation">
+      <svg id="bearing" viewBox="0 0 64 64" width="66" height="66">
+        <text x="32" y="10" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">N</text>
+        <circle cx="32" cy="34" r="19" fill="white" stroke="#d1d3cc"/>
+        <path d="M32 19 26 34 32 32 38 34Z" fill="#274a3b"/><path d="M32 49 26 34 32 32 38 34Z" fill="#b4bfb8"/>
+      </svg>
+    </button>
+    <div class="tools" id="toolbox">
+      <button data-action="select" title="Select & move (V)" aria-pressed="true"><i>MousePointer2</i></button>
+      <button data-action="pan" title="Pan (H)" aria-pressed="false"><i>Hand</i></button>
+      <span class="divider"></span>
+      <button data-action="measure" title="Measure distance (M)" aria-pressed="false"><i>Ruler</i></button>
+      <button data-action="rooms" title="Room names & dimensions (L)" aria-pressed="false"><i>Tags</i></button>
+    </div>
+    <div class="tools" id="zoom">
+      <button data-action="minus" title="Zoom out (−)"><i>Minus</i></button>
+      <button data-action="fit" id="zoom-value" title="Reset view (0)">100%</button>
+      <button data-action="plus" title="Zoom in (+)"><i>Plus</i></button>
+      <span class="divider"></span>
+      <button data-action="fit" title="Fit floor to screen (0)"><i>Scan</i></button>
+    </div>
+    <button id="mobile-add" class="primary" data-action="expand" title="Furniture"><i>Armchair</i><span>Furniture</span></button>
+    <div id="hint" hidden></div>
+    <div role="status" id="toast" hidden></div>
+  </section>
+</main>
+<div id="menu" hidden></div>
+<dialog id="dialog"></dialog>
+<input type="file" id="load" hidden accept=".json,application/json">
+<noscript>Please enable JavaScript to use the home planner.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

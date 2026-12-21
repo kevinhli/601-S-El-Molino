@@ -1,0 +1,51 @@
+# El Molino
+
+[Open the 3D home planner](https://kevinhli.github.io/601-S-El-Molino/)
+
+You can also [download the standalone HTML](https://github.com/kevinhli/601-S-El-Molino/raw/refs/heads/main/docs/index.html) and open it with a WebGL 2 browser. The model, catalog previews, icons and fonts are embedded.
+
+## Try a layout
+
+- **Hosting** keeps the main floor open for guests. The queen bed is in the primary bedroom, both workstations fit in the loft, and the second bedroom is a gym. Select the HÄRLANDA, open the sleeper and move the coffee table aside. Flip the chaise to compare clearances.
+- **Overnight guests** adds a full bed in the second bedroom, moves the gym into the loft and separates the desks.
+- **Empty home** keeps the architecture and built-ins. Add pieces at your own dimensions.
+
+Choose a starter under **Layouts**. You can undo a switch or save a named copy first. Use the floor menu to visit both floors, the front and back outdoor areas, and the garage. **Storage** opens numbered locations with editable suggestions. The laundry note can place a sample washer and dryer together.
+
+## Controls
+
+| Action | How |
+| --- | --- |
+| Add | Click a catalog preview or drag it onto the model |
+| Select | Click a piece or select it in **On floor** |
+| Move | Drag or use arrows to nudge by 1 inch, Shift for 12 inches |
+| Rotate | Press R or Shift R for 45° turns, or enter an angle |
+| Customize | Edit dimensions, color and elevation. Expand **Placement & floor** to set coordinates or change floors |
+| Mount | Switch a TV to a wall mount, then drag along a wall. Alt bypasses automatic snapping |
+| Orbit or pan | Drag empty space to orbit in 3D. Right-drag to pan or use the hand tool |
+| Zoom | Scroll, pinch or use + and −. Press 0 to reset |
+| Measure | Press M and pick two points on the floor. Use the overhead view for precision |
+| Room dimensions | Press L or use the tag icon |
+| Duplicate or remove | Ctrl/⌘ D or Delete |
+| Undo and redo | Ctrl/⌘ Z and Ctrl/⌘ Shift Z |
+| Help | Press ? for controls and model assumptions |
+
+The browser saves the current layout and named copies in local storage. The site has no accounts, analytics or sync. **Export → Export layout** saves a JSON backup containing all four areas and their storage notes. Use **Export → Import layout** to move it to another device, browser or offline copy. **Save view as PNG** captures the model without editor controls.
+
+## Scale and assumptions
+
+The supplied floor plan provides room dimensions. The interior walkthrough informed details including the runner on the stairs, coat and linen closets, pantry, laundry hookups and bathroom fixtures. The [listing](https://www.redfin.com/CA/Pasadena/601-S-El-Molino-Ave-91106/home/7189268) helped establish finishes, outdoor spaces and garage storage. The reference photos and walkthrough are excluded from this repository.
+
+The plan uses a fixed shell in inches. Ceiling height is estimated at 8 feet. Wall positions, openings, fixture depths, outdoor boundaries and garage dimensions are approximate. Front and rear outdoor spaces are displayed side by side. Confirm assigned areas and available storage on site. Orange warnings check approximate overlaps. Allow extra space for walkways, doors, chairs, appliance connections and workout equipment.
+
+The [IKEA HÄRLANDA guide, page 3](https://www.ikea.com/us/en/files/pdf/c3/90/c3902ea7/harlanda_june_2022_np.pdf#page=3) lists the light-green sleeper with chaise at 115″ wide, 64⅜″ deep at the chaise and 95⅝″ open. The [Peloton Original Bike](https://www.onepeloton.com/bike-redesign) uses its overall 23″ × 59″ × 53″ size. Furniture models are original approximations. Enter actual outer dimensions including arms, frames and overhangs before relying on fit.
+
+## Development
+
+Use Node.js 22.12+ or 24. Run `npm ci` then `npm run dev`. Changes to the furniture geometry or default colors can be reflected in the preview images with `npm run thumbnails`. The thumbnail and browser test scripts use locally installed Chrome.
+
+Run `npm test`, `npm run build` and `npm run check`. The browser checks open the offline build in clean desktop and mobile contexts.
+
+GitHub Pages serves the committed `docs/index.html` from the `main` branch, folder `/docs`. Rebuild and commit that file with any source changes. This uses the [GitHub Pages branch deployment option](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+Built with Three.js, Lucide and DM Sans. Third-party license notices are included in the standalone HTML.

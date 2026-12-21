@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.tmp/
+*.log
+.DS_Store
+*.[mM][oO][vV]
+*.[mM][pP]4
+IMG_*
