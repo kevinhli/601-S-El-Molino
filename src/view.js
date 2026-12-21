@@ -5,6 +5,7 @@ import { buildOutdoor } from './outdoor.js'
 import { buildGarage } from './garage.js'
 import { buildFurniture } from './furniture.js'
 import { clamp, feet, dimensions } from './catalog.js'
+import { isFireplaceMount } from './placement.js'
 
 const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z)
 const rad = Math.PI/180
@@ -88,10 +89,10 @@ export function createView(canvas, callbacks) {
   fill.position.set(1,.6,-.4)
   scene.add(key,key.target,fill,new T.HemisphereLight(0xf7f9ff,0xffe3c6,1.85))
   const objects=new Map(), houses={}
-  let level=0,house, plan=false, walls='auto'
+  let level=0,house, plan=false, walls='auto', mantelTV=false
   let w=0,h=0, scale=1, zoom=1, yaw, elevation, center, tool='select', selected=null, showRooms=false
   let shot=0, gesture=null, points=[], hover=null, warning=false
-  let pins=[]
+  let pins=[], comparing=false
   const ray=new T.Raycaster(), eye=V(),right=V(), up=V()
   const overlay=document.querySelector('#overlay'), labels=document.querySelector('#labels')
   const compass=document.querySelector('#bearing'), popup=document.querySelector('#quick')
@@ -118,9 +119,10 @@ export function createView(canvas, callbacks) {
       scene.add(house.group)
       reset()
     }
+    mantelTV=level===1 && items.some(isFireplaceMount)
     const ids=new Set()
     for(const i of items){
-      if(i.floor!==level)continue
+      if(i.floor!==level||i.stowed)continue
       ids.add(i.id)
       const style=[i.type,i.w,i.h,i.d,i.color,i.flipped,i.open,!!i.lift].join('_')
       let obj=objects.get(i.id)
@@ -174,7 +176,7 @@ export function createView(canvas, callbacks) {
     shot=0
     if(!house||!w||!h)return
     cameraUpdate()
-    house.update(eye,plan?'low':walls)
+    house.update(eye,plan?'low':walls,!plan && mantelTV)
     render(scene,camera,!plan && w>620)
     compass.style.transform='rotate('+((yaw/rad)+90)+'deg)'
     document.querySelector('#zoom-value').textContent=Math.round(zoom*100)+'%'
@@ -260,6 +262,7 @@ export function createView(canvas, callbacks) {
     return origin.clone().addScaledVector(direction,-origin.y/direction.y)
   }
   function pick(p){
+    if(comparing)return null
     const hits=screenRay(p).intersectObjects([...objects.values()],true)
     if(!hits.length)return null
     let o=hits[0].object
@@ -350,7 +353,7 @@ export function createView(canvas, callbacks) {
       else points=[p]
       hover=p
       callbacks.measure(points.length)
-    }else if(!g.panMode && !g.moved && g.kind!=='pinch') callbacks.select(g.id)
+    }else if(!comparing && !g.panMode && !g.moved && g.kind!=='pinch') callbacks.select(g.id)
     canvas.style.cursor=tool==='measure'?'crosshair':'grab'
     invalidate()
   }
@@ -368,6 +371,15 @@ export function createView(canvas, callbacks) {
   }).observe(stage)
   return {
     sync, reset, changeZoom, groundAt:e=>ground(local(e)), center:()=>ground({x:w/2,y:h/2}),
+    setComparing(enabled){comparing=enabled},
+    living(reverse){
+      reset()
+      yaw=plan?0:reverse?Math.PI+.34:.4
+      center=V(100,plan?0:35,125)
+      zoom=plan?1.22:1.5
+      if(w<600)zoom=1.68
+      invalidate()
+    },
     select(item,bad){selected=item;warning=bad;invalidate()},
     setTool(value){tool=value;points=[];hover=null;invalidate()},
     setPlan(on){plan=on;reset()},

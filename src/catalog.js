@@ -1,4 +1,5 @@
 import { constrain } from './placement.js'
+import { gymBay } from './storage.js'
 
 const pieces = [
   // Type, display name, category, width / depth / height in inches, finish, elevation, keywords
@@ -47,12 +48,14 @@ export function makeItem(type, floor, x, z, angle=0, changes={}) {
 
 export const presets = [
   { name:'Hosting', description:'Face the fireplace and TV, seat six for dinner and keep the window clear. Both desks share the loft, leaving a separate workout room.' },
-  { name:'Overnight guests', description:'A full bed in the second bedroom. The gym moves into the loft, the L-shaped desk goes downstairs and the smaller desk fits in the primary bedroom.' },
+  { name:'Overnight guests', description:'A full bed and dresser in the guest room, a loft gym and a desk on each floor.' },
+  { name:'Guest room + downstairs gym', description:'Keep both desks in the loft and seat six in the kitchen. Select the Peloton to take the weights out from under the stairs.' },
   { name:'Empty home', description:'Start with just the walls, stairs and built-ins.' },
 ]
 export function preset(index=0) {
   const items=[]
-  if (index===2) return items
+  if (index===3) return items
+  const downstairsGym=index===2
   let level=1
   const add = (type,x,z,angle=0,changes={})=>items.push(makeItem(type,level,x,z,angle,changes))
   // Keep the picture window at x=0 open. The TV shares the fireplace end
@@ -83,6 +86,18 @@ export function preset(index=0) {
     add('round',425,161)
     add('chair',425,131)
     add('chair',425,191,180)
+  } else if (downstairsGym) {
+    // Keep the bike 24 inches clear on all sides. The weights remember their
+    // workout position while put away. The bench parks flat against the wall.
+    add('rug',282,157,0,{name:'Bike mat',w:36,d:72,h:.25,color:'#59605b'})
+    add('bike',282,157)
+    add('weights',200,116,0,{stowed:gymBay.weights.key})
+    add('gymbench',214,205,90)
+    add('dining',421,160,0,{w:64,d:32})
+    for(const x of [400,421,442]){
+      add('chair',x,131)
+      add('chair',x,189,180)
+    }
   } else {
     add('cat',307,122,270)
     add('plant',208,197)
@@ -94,33 +109,45 @@ export function preset(index=0) {
       add('chair',x,190,180)
     }
   }
-  add('pendant',425,161,0,{w:17,d:17,color:'#ba8854'})
+  add('pendant',downstairsGym?421:425,downstairsGym?160:161,0,{w:17,d:17,color:'#ba8854'})
   level=2
-  const bedCenter=index?103:94
+  const bedCenter=index===1?103:94
   add('rug',bedCenter,147,0,{w:120,d:96})
   add('bed',bedCenter,172,180)
   for (const x of [bedCenter-47,bedCenter+47]) {
     add('nightstand',x,206,180)
     add('tablelamp',x,206,180,{lift:24})
   }
-  if(!index){
+  if(index!==1){
     add('bench',94,118,0,{color:'#ad9075'})
     add('cornerdesk',351,185,270)
     add('chair',341,173,90)
     add('desk',278,135,90,{w:42,d:22})
     add('chair',302,135,270)
-    add('plant',283,199,0,{w:25,d:25,h:52})
+    if(downstairsGym)add('cat',283,199,180)
+    else add('plant',283,199,0,{w:25,d:25,h:52})
+  }
+  if(!index){
     add('rug',450,193,0,{name:'Bike mat',w:72,d:36,h:.25,color:'#59605b'})
     add('bike',450,193,270)
     add('weights',478,83)
     add('gymbench',460,137)
-  } else {
+  } else if(index===1) {
     add('desk',16,157,90)
     add('chair',40,153,270)
-    add('bed',450,176,180,{w:58,d:79,name:'Full bed',color:'#9aa899'})
     add('bike',300,154,180)
     add('weights',361,124,270)
     add('gymbench',353,182)
+  }
+  if(index){
+    // A slim full frame leaves 30 inches along the mirrored closet. The
+    // shelf behind the headboard replaces a nightstand in that aisle.
+    add('rug',451,162,0,{name:'Guest room rug',w:82,d:95,color:'#ded0b8'})
+    add('bed',464,168.5,180,{w:56,d:79,name:'Full bed',color:'#8da69d'})
+    add('custom',464,212.5,180,{name:'Headboard shelf',w:56,d:9,h:1.5,lift:44,color:'#a77852'})
+    add('tablelamp',444,212.5,180,{w:8,d:8,h:13,lift:45.5})
+    add('dresser',484,94,270,{name:'Guest dresser',w:40,d:19,h:31})
+    add('plant',484,86,0,{name:'Dresser plant',w:12,d:12,h:15,lift:31})
   }
   level=3
   add('bistro',-43,50)
@@ -156,6 +183,7 @@ export function parseLayout(json){
       name:v.name.slice(0,50), w:v.w, d:v.d, h:v.h, color:v.color, lift:v.lift,
       flipped:!!v.flipped, open:!!v.open
     })
+    if(v.floor===1 && v.stowed && v.stowed===gymBay[v.type]?.key)item.stowed=v.stowed
     return Object.assign(item,constrain(item))
   })
 }

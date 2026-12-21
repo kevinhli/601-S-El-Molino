@@ -333,7 +333,8 @@ export function buildHouse(floor) {
     })
   }
   for (const [mode, height] of [['low', 5], ['auto', upstairs ? 42 : 58], ['full', 96]]) {
-    view((_, current) => current === mode, () => fireplace(height))
+    // Keep a wall behind the entire screen when the surrounding walls cut away.
+    view((_, current, mantelTV) => (!upstairs && mantelTV ? 'full' : current) === mode, () => fireplace(height))
   }
 
   function stairs() {
@@ -691,8 +692,8 @@ export function buildHouse(floor) {
     }
   }
   batches.clear()
-  function update(eye, mode = 'auto') {
-    for (const view of views) view.layer.visible = view.active(eye, mode)
+  function update(eye, mode = 'auto', mantelTV = false) {
+    for (const view of views) view.layer.visible = view.active(eye, mode, mantelTV)
   }
   update({ x: -0.4, z: 0.52 })
   return { group, update }

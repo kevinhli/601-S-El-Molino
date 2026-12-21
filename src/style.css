@@ -254,3 +254,39 @@ dialog p.actions {margin-top:12px;margin-bottom:0}
   .stage-left, .stage-right {gap:5px}
   .surface:has(svg:only-child){width:34px}
 }
+.gear {margin:9px 0 12px;background:#f6f7f3;border-radius:8px;padding:10px}
+.gear>div {display:flex;align-items:center;gap:9px;overflow-wrap:anywhere;font-size:13px}
+.gear img {width:48px}
+.gear small {display:block;color:var(--green);font-size:12px}
+.gear button {width:100%;margin-top:7px;font-size:13px}
+.gear p {margin-top:6px;font-size:12px}
+.living-link {background:var(--pale);color:var(--green);margin-bottom:16px;width:100%;min-height:41px;font-size:13.5px}
+#inspector.compare {display:flex;flex-direction:column;overflow:hidden;padding-bottom:13px}
+.arrangements {overflow-y:auto;scrollbar-width:thin;margin:12px -5px 0;padding:2px 5px}
+.arrangements button {width:100%;font-size:13px;white-space:normal;text-align:left;justify-content:start;padding:8px;border:1px solid var(--edge);margin-bottom:7px;gap:10px}
+.arrangements button[aria-pressed=true] {color:var(--green);background:#eff6ef;border-color:#8eaf98;font-weight:650}
+.arrangements span {flex:1}
+.arrangements button:first-child {min-height:40px;padding-left:12px}
+.compare-info {padding-top:10px;border-top:1px solid var(--edge)}
+.compare-info p {margin-bottom:6px}
+.compare-info .row {margin-top:11px}
+.compare-info .primary {padding:0 12px}
+.compare-info .primary:disabled {background:#e8ebe8;color:#899289}
+@media(max-width:1110px) {
+  .surface[data-action="compare"] span {display:none}
+}
+@media(max-width:740px) {
+  #inspector.compare {padding:6px 14px 10px;overflow:auto}
+  .compare h2 {font-size:16px}
+  .arrangements {display:flex;overflow-x:auto;flex:none;gap:8px;margin:3px -6px 0;padding:1px 6px 6px}
+  .arrangements button,.arrangements button:first-child {flex:none;width:106px;flex-direction:column;justify-content:center;text-align:center;font-size:12px;line-height:1.25;gap:4px;margin:0;padding:5px}
+  .arrangements span {flex:none}
+  .arrangements button svg[width="66"] {width:48px}
+  .arrangements button svg[width="15"] {display:none}
+  .compare-info {padding-top:5px}
+  .compare-info p {font-size:12px;line-height:1.3;margin-bottom:4px}
+  .compare-info .row {margin-top:6px}
+}
+@media(max-width:350px) {
+  .surface[data-action="compare"],.surface[data-action="storage"],.surface[data-action="walls"] {padding:0 7px}
+}

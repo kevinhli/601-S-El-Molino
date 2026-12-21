@@ -1,9 +1,10 @@
 import './style.css'
 import { createElement, Undo2,Redo2,CloudCheck,Box,PanelsTopLeft,CircleHelp,FolderOpen,Download,ChevronDown,PanelLeftClose,PanelLeftOpen,Armchair,Layers,Search,RotateCw,Copy,Trash2,Layers2,BoxSelect,Maximize,MousePointer2,Hand,Ruler,Tags,Minus,Plus,Scan,Check,ArrowLeft,X,FlipHorizontal2,BedDouble,FileJson,Image,Upload,Archive,Focus,ArrowRightLeft,House,Trees,CarFront,Eye,SquareDashed } from 'lucide'
 import { createView } from './view.js'
-import { storage } from './storage.js'
-import { catalog, byType, makeItem, preset, presets, dimensions, uid, clamp, parseLayout } from './catalog.js'
-import { conflicts, constrain, nearestWall } from './placement.js'
+import { storage, gymBay } from './storage.js'
+import { catalog, byType, makeItem, preset, presets, dimensions, sizeLabel, uid, clamp, parseLayout } from './catalog.js'
+import { conflicts, constrain, nearestWall, fireplaceMount, isFireplaceMount, adjacentWallMount } from './placement.js'
+import { livingPlans, livingPreview, livingDiagram } from './living.js'
 
 const $=s=>document.querySelector(s)
 const act=a=>$('[data-action="'+a+'"]')
@@ -23,6 +24,7 @@ const draftKey='el-molino-layout-v1',savedKey='el-molino-snapshots-v1'
 const menu=$('#menu'),modal=$('#dialog'),library=$('#library'),panel=$('#inspector'),search=$('#search')
 let floor=1, selection=null, plan=false, walls='auto', placed=false, category=0, rooms=false, tool='select', storing=false
 let items=preset(), notes={}, saved=[], drag=null, timer, menuButton
+let comparison=null
 const past=[], future=[]
 const active=()=>items.find(i=>i.id===selection)
 const pack=()=>JSON.stringify({version:1,items,notes})
@@ -76,7 +78,7 @@ function tabletopItem(i){
 function supportingTable(i){
   if(!tabletopItem(i))return
   return items.find(o=>{
-    if(o.floor!==i.floor||o.id===i.id||!['nightstand','console','dresser','desk','side','coffee','dining','bistro','round'].includes(o.type))return false
+    if(o.floor!==i.floor||o.id===i.id||!['nightstand','console','dresser','desk','side','coffee','dining','bistro','round','custom'].includes(o.type))return false
     const a=o.angle*Math.PI/180,x=i.x-o.x,z=i.z-o.z
     return Math.abs(x*Math.cos(a)-z*Math.sin(a))<o.w/2 && Math.abs(z*Math.cos(a)+x*Math.sin(a))<o.d/2
   })
@@ -184,6 +186,7 @@ function select(id){
 }
 function refresh(save=true){
   $('#floor').textContent=floorNames[floor]
+  act('compare').hidden=floor!==1
   act('undo').disabled=!past.length
   act('redo').disabled=!future.length
   view.sync(floor,items)
@@ -199,7 +202,7 @@ function moveTo(f){
   refresh(false)
 }
 function renderCatalog(){
-  const here=items.filter(i=>i.floor===floor)
+  const here=items.filter(i=>i.floor===floor&&!i.stowed)
   const query=search.value.trim().toLowerCase()
   const matches=(placed?here:catalog).filter(i=>{
     const src=byType[i.type]
@@ -237,24 +240,100 @@ function button(action,label,symbol,cls='outline',value=''){
 function top(title){
   return `<div class="section-heading"><h2>${title}</h2><button data-action="close" title="Close">${icon('X')}</button></div>`
 }
+function previewLiving(index){
+  const plan=livingPlans[index]
+  const preview=plan?livingPreview(items,plan):{items}
+  if(preview.blocked)return notify(preview.blocked)
+  comparison={index,...preview}
+  $('#toast').hidden=true
+  view.setComparing(true)
+  view.sync(1,preview.items)
+  view.living(reverseView())
+  updatePanel()
+}
+function reverseView(){
+  return comparison.items.some(p=>p.type==='mounted'&&p.floor===1&&p.x<185&&p.angle===180)
+}
+function endComparison(apply=false){
+  const preview=comparison
+  comparison=null
+  view.setComparing(false)
+  if(apply && preview.index>=0){
+    edit(()=>{items=preview.items})
+    notify(livingPlans[preview.index].name+' applied. Undo to restore.')
+  }else{
+    view.sync(floor,items)
+    view.reset()
+    updatePanel()
+  }
+}
+function comparePanel(){
+  const {index,added=[],issues=[]}=comparison
+  const plan=livingPlans[index]
+  const previous=panel.querySelector('.arrangements')
+  const option=(label,j,diagram='')=>`<button data-action="variant" data-value="${j}" aria-pressed="${index===j}">${diagram}<span>${label}</span>${index===j?icon('Check',15):''}</button>`
+  panel.innerHTML=top('Living room')+`<div class="arrangements">
+    ${option('Your current layout',-1)}
+    ${livingPlans.map((p,j)=>option(p.name,j,livingDiagram(p))).join('')}
+  </div>
+  <div class="compare-info">
+    <p class="fine">${plan?plan.note:'Preview sofa and TV positions. Other rooms stay as they are.'}</p>
+    ${plan?.tv==='mantel'?'<p class="fine">High screen. Verify heat limits and wall support before mounting.</p>':''}
+    ${added.length?'<p class="fine">Includes '+added.length+' missing starter '+(added.length===1?'piece':'pieces')+'.</p>':''}
+    ${issues.length?'<div class="warn">Check overlap between '+escapeHTML(issues[0])+'.</div>':''}
+    <div class="row">${button('cancel-compare','Cancel')}<button class="primary" data-action="apply-living" ${plan?'':'disabled'}>Apply layout</button></div>
+  </div>`
+  const list=panel.querySelector('.arrangements')
+  list.scrollTop=previous?.scrollTop||0
+  list.scrollLeft=previous?.scrollLeft||0
+  const active=list.querySelector('[aria-pressed=true]')
+  active.scrollIntoView({block:'nearest',inline:'nearest'})
+  if(previous)active.focus({preventScroll:true})
+}
+function equipmentCard(piece){
+  const bay=gymBay[piece.type], bench=piece.type==='gymbench'
+  const pose=bench && benchTarget(piece)
+  const status=piece.stowed?bay.title+(bench?' · folded':''):'On the first floor'
+  const label=piece.stowed?(bench?'Take out bench':'Take out weights'):(bench?'Try folded in coat closet':'Store under stairs')
+  return `<div class="gear">
+    <div><img src="${thumb(piece)}" alt=""><div><b>${escapeHTML(piece.name)}</b><small>${status}</small></div></div>
+    ${pose?button('bench-position',pose.angle===0?'Pull bench out':'Park by wall','ArrowRightLeft','outline',piece.id):''}
+    ${button('stow',label,piece.stowed?'ArrowRightLeft':'Archive','outline',piece.id)}
+    <p class="fine">${bench?'Closet preview assumes a folding bench that fits under the rod.':'Check the sill, interior and base support for the '+dimensions(piece)+' × '+sizeLabel(piece.h)+' set.'}</p></div>`
+}
+function benchTarget(piece){
+  if(piece.stowed)return
+  const {x,z,angle}=piece
+  if(x===214&&z===205&&angle===90)return {x:222,z:156,angle:0}
+  if(x===222&&z===156&&angle===0)return {x:214,z:205,angle:90}
+}
+function gymControls(i){
+  if(i.floor!==1)return ''
+  const equipment=items.filter(p=>p.floor===1 && gymBay[p.type] && (i.type==='bike'||p===i))
+  return equipment.length?'<section><h3>Workout gear</h3>'+equipment.map(equipmentCard).join('')+'</section>':''
+}
 function storagePanel(){
   panel.innerHTML=top('Storage ideas')+
     '<p class="fine">Edit the suggestions for '+floorNames[floor].toLowerCase()+'. Confirm sizes and access on site.</p>'+
     storage[floor].map((p,index)=>`<section id="note-${index}">
     <button class="note-title" data-action="note" data-value="${index}"><b>${index+1}</b>${p.title}</button>
     <p class="fine">${p.caption}</p>
+    ${items.filter(o=>o.floor===1&&gymBay[o.type]===p).map(equipmentCard).join('')}
     <textarea data-key="${p.key}" aria-label="${p.title} contents" maxlength="1500" rows="4">${escapeHTML(notes[p.key]??p.text)}</textarea>
     ${p.title==='Laundry shelf'&&!items.some(i=>i.floor===1&&byType[i.type].category==='Laundry')?button('laundry','Try washer and dryer','Plus'):''}</section>`).join('')+
     button('reset-notes','Restore suggestions',null,'text')
 }
 function updatePanel(){
   const i=active(), issues=i?bad(i):[]
-  library.hidden=!!i||storing
+  library.hidden=!!i||storing||!!comparison
   panel.hidden=!library.hidden
+  panel.classList.toggle('compare',!!comparison)
+  act('compare').setAttribute('aria-pressed',!!comparison)
   act('storage').setAttribute('aria-pressed',storing)
   view.setPins(storing?storage[floor]:[])
   view.select(i,issues.length>0)
-  view.setRooms(!storing&&rooms)
+  view.setRooms(!storing&&!comparison&&rooms)
+  if(comparison){comparePanel();return}
   if(storing){storagePanel();return}
   if(!i)return
   const previous=panel.querySelector('[data-sel]')?.dataset.sel
@@ -267,12 +346,18 @@ function updatePanel(){
   if(i.type==='cornerdesk')options.push(button('flip','Switch desk return','FlipHorizontal2'))
   if(['tv','mounted'].includes(i.type))options.push(button('mount',i.type==='mounted'?'Switch to TV with feet':'Mount on nearest wall','ArrowRightLeft'))
   if(i.type==='mounted')options.push(button('snap','Snap to wall','Scan'))
+  if(i.type==='mounted'&&floor===1){
+    const above=isFireplaceMount(i)
+    options.unshift(button('mantel',above?'Move beside fireplace':'Try above fireplace','ArrowRightLeft'))
+    options.push(`<p class="fine">Screen center · ${sizeLabel(i.lift+i.h/2)} above floor. ${above?'High for seated viewing. This preview cannot verify heat clearance or mounting support.':'Check usable wall width and mounting support on site.'}</p>`)
+  }
   if(i.type==='bed')options.push(`<select id="bedsize" aria-label="Bed size"><option value="">Choose a frame size</option>${['Twin','Full','Queen','King'].map(n=>'<option>'+n+'</option>').join('')}</select>`)
   panel.innerHTML=`<div class="section-heading" data-sel="${i.id}">${button('back',placed?'On floor':'Catalog','ArrowLeft','back')}<button title="Focus on item" data-action="focus">${icon('Focus')}</button></div>
     <div class="detail-head"><img src="${thumb(i)}" alt=""><div><input data-key="name" value="${escapeHTML(i.name)}" aria-label="Item name" maxlength="50"><small>${dimensions(i)}</small></div></div>
     ${i.type==='sofa'?'<p class="fine">IKEA sleeper sofa with chaise</p>':''}
     ${issues.length?`<div class="warn">Overlaps ${escapeHTML(issues.join(', '))}.${i.type==='sofa'&&items.some(o=>o.type==='coffee'&&bad(o).includes(i.name))?button('clear-table','Move coffee table aside'):''}</div>`:''}
     <div class="edit-options">${options.join('')}</div>
+    ${gymControls(i)}
     <section><h3>Dimensions <span>in inches</span></h3>
       <div class="fields">${field('w','Width')}${field('d','Depth')}${field('h','Height')}</div>
       ${i.type==='sofa'?'<p class="fine actions">Depth includes the chaise with the sleeper folded.</p>':''}
@@ -292,6 +377,10 @@ function change(patch){
   const i=active()
   if(i)edit(()=>{
     const contents=carry(i), angle=i.angle
+    if(isFireplaceMount(i)&&patch.d!==undefined && !patch.type){
+      const pose=fireplaceMount({...i,...patch})
+      if(pose)Object.assign(patch,{x:pose.x,z:pose.z})
+    }
     Object.assign(i,patch);clampItem(i)
     moveContents(contents,i,i.angle-angle)
   })
@@ -337,11 +426,12 @@ function showDialog(html){
   if(!modal.open)modal.showModal()
 }
 function showLayouts(){
-  showDialog(top('Layouts')+`<p>Save a copy of the whole home, including storage notes. Copies stay in this browser. Export a file to move between devices.</p>
+  showDialog(top('Layouts')+`<button class="living-link" data-action="compare">${icon('ArrowRightLeft')}Compare living room layouts</button>
+    <p>Save a copy of the whole home, including storage notes. Copies stay in this browser. Export a file to move between devices.</p>
     <form class="save-line" id="save-form"><input placeholder="Layout name" required maxlength="60" aria-label="Layout name"><button class="primary">Save copy</button></form>
     ${saved.length?'<h3>Saved layouts</h3>':''}
     ${saved.map((s,j)=>`<div class="named">${button('load-copy',escapeHTML(s.name),'FolderOpen','',j)}<button class="danger" title="Delete copy" data-action="delete-copy" data-value="${j}">${icon('Trash2',16)}</button></div>`).join('')}
-    <h3>Starter layouts</h3>
+    <h3>Whole home</h3>
     ${presets.map((p,j)=>button('preset',p.name+'<small>'+p.description+'</small>',null,'scenario',j)).join('')}
     <p class="actions">Opening a layout replaces the current arrangement. Undo restores it.</p>`)
   $('#save-form').onsubmit=e=>{
@@ -371,7 +461,11 @@ function help(){
       <span>Exit tool</span><span>Esc</span>
     </div>
     <h3>Planning for guests</h3>
-    <p>Hosting seats six in the living area and two at the kitchen table. Select the HÄRLANDA to open the sleeper, then use Move coffee table aside. The Overnight guests layout puts a full bed upstairs.</p>
+    <p>Choose Compare on the first floor to preview five living rooms. Try each in 3D or 2D. Apply layout moves the seating group, folds the sleeper and adds any missing starter pieces. You can undo it.</p>
+    <p>Hosting seats six in the living area and two at the kitchen table. Select the HÄRLANDA to open the sleeper, then use Move coffee table aside. Both guest layouts put a slim full bed upstairs. Choose Guest room + downstairs gym to keep both desks in the loft.</p>
+    <p>Select the first-floor Peloton or open Storage to take out and put away equipment. Check the cupboard opening, sill, inside depth and base support. Only try the tall closet if your bench folds for storage. Allow <a href="https://www.onepeloton.com/bike-redesign" target="_blank" rel="noreferrer">24 inches around the bike</a>.</p>
+    <p>Select a first-floor Wall TV to compare mounting positions. The mantel view is illustrative. Check wall width, heat limits and support with an installer. <a href="https://www.samsung.com/us/support/answer/ANS10006945/" target="_blank" rel="noreferrer">TV mounting guidance</a></p>
+    <p>These layouts assume the fireplace is off. Before using it, check the fireplace instructions and keep anything that can burn <a href="https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/heating/" target="_blank" rel="noreferrer">at least 3 feet away</a>. The planner checks overlaps only.</p>
     <p>Drag a TV or small lamp over a supported table to set its height. A mounted TV snaps to nearby walls. Hold Alt while dragging to bypass snapping.</p>
     <h3>How close is the model?</h3>
     <p>Room labels follow the supplied plan. Walls, fittings, door openings, outdoor spaces and garage sizes are estimates based on the plan, an indoor walkthrough and the <a target="_blank" rel="noreferrer" href="https://www.redfin.com/CA/Pasadena/601-S-El-Molino-Ave-91106/home/7189268">listing photos</a>. The front and rear outdoor areas are shown together for convenience.</p>
@@ -395,8 +489,19 @@ $('#load').onchange=async e=>{
   }catch{notify('Choose a valid El Molino layout file.')}
 }
 function run(action,value,b){
+  if(comparison && !['compare','variant','apply-living','cancel-compare','close','walls','option','2d','3d','fit','plus','minus','full'].includes(action))endComparison()
   const i=active()
   switch(action){
+    case 'compare':
+      if(modal.open)modal.close()
+      if(comparison){endComparison();break}
+      document.body.classList.remove('folded')
+      storing=false;moveTo(1)
+      previewLiving(-1)
+      break
+    case 'variant':previewLiving(+value);break
+    case 'apply-living':endComparison(true);break
+    case 'cancel-compare':endComparison();break
     case 'undo':timeTravel(past,future);break
     case 'redo':timeTravel(future,past);break
     case 'expand':document.body.classList.remove('folded');break
@@ -442,6 +547,25 @@ function run(action,value,b){
       break
     }
     case 'reset-notes':edit(()=>{for(const p of storage[floor])delete notes[p.key]});break
+    case 'bench-position':case 'stow':{
+      const piece=items.find(o=>o.id===value)
+      if(!piece||piece.floor!==1||!gymBay[piece.type])return
+      const moving=action==='bench-position'
+      const next={...piece}
+      if(moving)Object.assign(next,benchTarget(piece))
+      else if(piece.stowed)delete next.stowed
+      else next.stowed=gymBay[piece.type].key
+      if(!next.stowed && bad(next).length){
+        if(!moving)place(next)
+        if(bad(next).length)return notify('Clear some floor space first.')
+      }
+      edit(()=>{
+        items[items.indexOf(piece)]=next
+        if(selection===piece.id && next.stowed){selection=null;storing=true;panel.scrollTop=0}
+      })
+      if(!moving)notify(next.stowed?'Stored in '+gymBay[piece.type].title.toLowerCase()+'. Open Storage to take it out.':piece.name+' back on the floor')
+      break
+    }
     case 'laundry':
       edit(()=>{
         const washer=makeItem('washer',1,343,162,90)
@@ -457,7 +581,9 @@ function run(action,value,b){
       act('2d').setAttribute('aria-pressed',plan)
       act('3d').setAttribute('aria-pressed',!plan)
       act('walls').hidden=plan
-      view.setPlan(plan);hint(0);break
+      view.setPlan(plan)
+      if(comparison)view.living(reverseView())
+      hint(0);break
     case 'fit':view.reset();hint(0);break
     case 'plus':case 'minus':view.changeZoom(action==='plus'?1.18:1/1.18);break
     case 'full':
@@ -474,7 +600,7 @@ function run(action,value,b){
       placed=action==='placed';category=0;search.value='';renderCatalog();$('#catalog').scrollTop=0;break
     case 'add':addItem(value);break
     case 'pick':select(value);break
-    case 'close':if(modal.open){modal.close();break}select(null);break
+    case 'close':if(modal.open){modal.close();break}if(comparison){endComparison();break}select(null);break
     case 'back':select(null);break
     case 'focus':view.focus(i);break
     case 'remove':if(i)edit(()=>{items=items.filter(o=>o.id!==i.id);select(null)});break
@@ -494,8 +620,21 @@ function run(action,value,b){
       const type=i.type==='tv'?'mounted':'tv'
       const tv={...i,type,d:byType[type].d,lift:byType[type].lift,name:byType[type].name}
       if(type==='mounted')Object.assign(tv,nearestWall(tv))
-      else{clampItem(tv);surface(tv)}
+      else{
+        const stand=items.find(o=>o.floor===floor&&o.type==='console'&&o.w>=tv.w&&o.d>=tv.d)
+        if(isFireplaceMount(i)&&stand)Object.assign(tv,{x:stand.x,z:stand.z,angle:stand.angle})
+        clampItem(tv);surface(tv)
+        if(bad(tv).length)place(tv)
+      }
       change(tv);break
+    }
+    case 'mantel':{
+      const pose=isFireplaceMount(i)?adjacentWallMount(i):fireplaceMount(i)
+      if(!pose)return notify('This TV does not fit the modeled wall.')
+      const hits=bad({...i,...pose})
+      if(hits.length)return notify('Position blocked by '+hits.join(', '))
+      change(pose)
+      break
     }
     case 'snap':change(nearestWall(i));break
     case 'clear-table':
@@ -533,7 +672,7 @@ document.addEventListener('keydown',e=>{
   const ctrl=e.ctrlKey||e.metaKey, key=e.key.toLowerCase()
   const command=ctrl?({z:e.shiftKey?'redo':'undo',y:'redo',d:'copy',s:'layouts'})[key]:
     ({'0':'fit','+':'plus','=':'plus','-':'minus',r:'rotate',h:'pan',m:'measure',v:'select',l:'rooms','?':'help',delete:'remove',backspace:'remove'})[key]
-  if(key==='escape'){menu.hidden=true;setTool('select');select(null)}
+  if(key==='escape'){menu.hidden=true;if(comparison)endComparison();setTool('select');select(null)}
   else if(command){e.preventDefault();run(command,e.shiftKey?'reverse':'')}
   else if(active()&&key.startsWith('arrow')){
     e.preventDefault()

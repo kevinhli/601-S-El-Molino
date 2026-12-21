@@ -7,10 +7,21 @@ You can also [download the standalone HTML](https://github.com/kevinhli/601-S-El
 ## Try a layout
 
 - **Hosting** faces the HÄRLANDA toward the fireplace and a TV on the adjacent wall. A low side table keeps the window view open. The main table seats six, with a breakfast table for two in the kitchen. Open the sleeper and choose **Move coffee table aside** to tuck it by the chaise. Upstairs, the primary bedroom has a queen bed and bench, the loft has two workstations, and the second bedroom is a gym.
-- **Overnight guests** adds a full bed in the second bedroom, moves the gym into the loft and separates the desks.
+- **Overnight guests** puts a full bed in the second bedroom, moves the gym into the loft and separates the desks.
+- **Guest room + downstairs gym** keeps both desks upstairs and puts the bike and workout bench opposite the stair cupboards. Six chairs fit snugly around the kitchen table. Both guest layouts use a 56″ × 79″ full bed frame and a shelf behind the headboard to leave about 30″ of access along the mirrored closet.
 - **Empty home** keeps the architecture and built-ins. Add pieces at your own dimensions.
 
 Choose a starter under **Layouts**. You can undo a switch or save a named copy first. Use the floor menu to visit both floors, the front and back outdoor areas, and the garage. **Storage** opens numbered locations with editable suggestions. The laundry note can place a sample washer and dryer together.
+
+### Compare living rooms
+
+On the first floor, choose **Compare** (the two arrows) or **Layouts → Compare living room layouts**. Preview the TV beside the fireplace, the sofa angled toward a mantel TV, the TV on the long wall, a window-facing lounge or the chaise on the dining side. Tap **Your current layout** to compare. **Apply layout** rearranges the front seating group, closes the sleeper and adds missing starter pieces. Other rooms and storage notes stay in place. **Cancel** leaves the draft untouched.
+
+Select the wall TV to try the mantel separately. In the model, the 65″ screen center rises from 44″ to 70″. Measure the short wall, check the actual mantel height and consult the instructions for your TV and fireplace. [Samsung cautions against mounting over a fireplace](https://www.samsung.com/us/support/answer/ANS10006945/) because of heat and viewing height. The model assumes the fireplace is off. Before using it, follow the [U.S. Fire Administration’s clearance guidance](https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/heating/) and the fireplace instructions.
+
+### Put away workout equipment
+
+In **Guest room + downstairs gym**, select the Peloton or open **Storage**. Take out the weights, pull the bench out for a workout or park it by the wall. Stored equipment retains its floor position in saved layouts. The low double doors have a raised sill. Check access, depth and base support before storing a heavy set. The coat closet preview assumes a bench that folds and fits below the hanging rod. Neither cupboard has been measured. The downstairs bike layout allows [Peloton’s suggested 24″ on each side](https://www.onepeloton.com/bike-redesign). Verify space on site, including headroom.
 
 ## Controls
 

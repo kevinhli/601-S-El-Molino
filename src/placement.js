@@ -112,7 +112,10 @@ function fixture(name, x1, x2, z1, z2, h = 96) {
   return { name, h, ...box((x1 + x2) / 2, (z1 + z2) / 2, x2 - x1, z2 - z1) }
 }
 const wall = (...bounds) => fixture('Wall', ...bounds)
-const fireplace = z => ({ name: 'Fireplace', h: 96, ...box(0, z, Math.SQRT2 * 50, Math.SQRT2 * 50, 45) })
+const faceWidth = Math.SQRT2 * 50
+const fireplace = z => ({ name: 'Fireplace', h: 96, ...box(0, z, faceWidth, faceWidth, 45) })
+// The wooden lip in house.js projects 7½ inches beyond the diagonal wall.
+const mantel = box(25 + 3 * Math.SQRT1_2, 66 + 3 * Math.SQRT1_2, 59, 9, 45)
 const fixtures = {
   1: [
     fireplace(41), fixture('Stairs', 162, 297, 0, 41),
@@ -139,11 +142,13 @@ const fixtures = {
 }
 
 export function conflicts(item, items) {
+  if (item.stowed) return []
   const hits = new Set()
   const parts = footprint(item)
   const base = item.lift ?? 0
   const intersects = other => parts.some(p => overlaps(p, other))
   if (item.floor===1 && base<67 && base+item.h>65 && intersects(box(335,179,14,68))) hits.add('Laundry shelf')
+  if (item.floor===1 && base<45.25 && base+item.h>43 && intersects(mantel)) hits.add('Fireplace')
   const { left, right, top, bottom } = bounds(parts)
   const inside = areas[item.floor].some(([x1, x2, z1, z2]) =>
     left >= x1 - 0.001 && right <= x2 + 0.001 && top >= z1 - 0.001 && bottom <= z2 + 0.001)
@@ -153,13 +158,35 @@ export function conflicts(item, items) {
     if (base < f.h && intersects(f)) hits.add(f.name)
   }
   for (const other of items) {
-    if (other === item || (item.id != null && item.id === other.id) || item.floor !== other.floor) continue
+    if (other.stowed || other === item || (item.id != null && item.id === other.id) || item.floor !== other.floor) continue
     if (item.type === 'rug' || other.type === 'rug') continue
     const bottom = other.lift ?? 0
     if (bottom >= base + item.h || base >= bottom + other.h) continue
     if (footprint(other).some(intersects)) hits.add(other.name || other.type)
   }
   return [...hits]
+}
+
+// Visual comparisons only. A fit in the model says nothing about heat or anchoring.
+// The fireplace face runs from (0, 91) to (50, 41). Offset along its inward
+// normal so the back of the bracket rests on the wall at any edited TV depth.
+export function fireplaceMount(item) {
+  if (item.floor !== 1 || item.type !== 'mounted' || item.w > faceWidth) return null
+  const offset = item.d / 2 * Math.SQRT1_2
+  const target = { x: 25 + offset, z: 66 + offset, angle: 45, lift: 54 }
+  return conflicts({ ...item, ...target }, []).length ? null : target
+}
+
+export function isFireplaceMount(item) {
+  if (item.floor !== 1 || item.type !== 'mounted' || (item.angle - 45) % 360 !== 0) return false
+  const offset = item.d / 2 * Math.SQRT1_2
+  return Math.hypot(item.x - 25 - offset, item.z - 66 - offset) < 0.01
+}
+
+export function adjacentWallMount(item) {
+  if (item.floor !== 1 || item.type !== 'mounted' || item.w > 70) return null
+  const target = { x: Math.min(86, 120 - item.w / 2), z: 41.25 + item.d / 2, angle: 0, lift: 28 }
+  return conflicts({ ...item, ...target }, []).length ? null : target
 }
 
 // [inward-facing angle, wall coordinate, usable start, usable end]. Omit
