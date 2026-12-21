@@ -8,6 +8,7 @@ const pieces = [
   ['side', 'Side table', 'Tables', 18, 18, 20, '#b48258', 0, 'couchside end'],
   ['dining', 'Dining table', 'Tables', 56, 32, 30, '#bd9064'],
   ['chair', 'Dining chair', 'Seating', 19, 21, 32, '#b48759'],
+  ['round', 'Breakfast table', 'Tables', 34, 34, 30, '#b47b50', 0, 'round dining pedestal cafe kitchen nook'],
   ['cat', 'Cat tower', 'Decor', 26, 24, 65, '#d5bc9e', 0, 'pet tree cat scratcher'],
   ['bed', 'Queen bed', 'Bedroom', 64, 86, 44, '#bba994', 0, 'sleep mattress king full twin'],
   ['console', 'TV stand', 'Storage', 72, 17, 22, '#976442', 0, 'console tv table media'],
@@ -45,7 +46,7 @@ export function makeItem(type, floor, x, z, angle=0, changes={}) {
 }
 
 export const presets = [
-  { name:'Hosting', description:'A clear path behind the sofa, dining for four, both desks in the loft and a separate workout room. The pullout doubles as a guest bed.' },
+  { name:'Hosting', description:'Face the fireplace and TV, seat six for dinner and keep the window clear. Both desks share the loft, leaving a separate workout room.' },
   { name:'Overnight guests', description:'A full bed in the second bedroom. The gym moves into the loft, the L-shaped desk goes downstairs and the smaller desk fits in the primary bedroom.' },
   { name:'Empty home', description:'Start with just the walls, stairs and built-ins.' },
 ]
@@ -54,44 +55,65 @@ export function preset(index=0) {
   if (index===2) return items
   let level=1
   const add = (type,x,z,angle=0,changes={})=>items.push(makeItem(type,level,x,z,angle,changes))
-  add('rug',153,149,0,{w:164,d:114,color:'#e7d9c1'})
-  add('sofa',170,111)
-  add('coffee',151,150)
-  add('swivel',72,153,116)
-  add('side',95,103)
-  add('lamp',242,86)
-  add('console',168,206,180)
-  add('mounted',168,213,180)
-  add('plant',24,191)
-  add('cat',35,109,30)
+  // Keep the picture window at x=0 open. The TV shares the fireplace end
+  // of the room, on the 70-inch wall between the hearth and the entry.
+  add('rug',109,144,0,{w:144,d:108,color:'#e7d9c1'})
+  add('sofa',98,182,180)
+  add('coffee',114,142)
+  add('swivel',165,116,305)
+  add('side',26,191)
+  add('plant',23,193,0,{name:'Tabletop plant',w:9,d:9,h:12,lift:20})
+  add('lamp',171,203)
+  add('console',86,51,0,{w:60,d:16,h:20})
+  add('mounted',86,43.25,0,{lift:28})
+  add('rug',216,70,0,{name:'Hall runner',w:144,d:28,color:'#adb399'})
   if (!index) {
-    add('bookshelf',314,149,270)
-    add('plant',300,196,0,{w:28,d:28,h:58})
+    // Three seats per side keep the ends free for serving and for walking
+    // through to the kitchen without going between a chair and the table.
+    add('rug',242,155,0,{w:108,d:108,color:'#cbb9a2'})
+    add('dining',242,155,0,{w:76,d:36})
+    for(const x of [217,242,267]){
+      add('chair',x,124)
+      add('chair',x,186,180)
+    }
+    add('cat',309,200,270)
+    add('plant',310,121,0,{w:24,d:24,h:59})
+    // Face the breakfast chairs across the table rather than into either
+    // the sliding door or the laundry bay.
+    add('round',425,161)
+    add('chair',425,131)
+    add('chair',425,191,180)
   } else {
+    add('cat',307,122,270)
+    add('plant',208,197)
     add('cornerdesk',294,184,270)
     add('chair',281,176,90)
+    add('dining',425,161)
+    for (const x of [411,439]){
+      add('chair',x,132)
+      add('chair',x,190,180)
+    }
   }
-  add('dining',423,161,90)
-  for (const z of [147,175]){
-    add('chair',394,z,90)
-    add('chair',452,z,270)
-  }
+  add('pendant',425,161,0,{w:17,d:17,color:'#ba8854'})
   level=2
-  add('rug',103,157,0,{w:116,d:96})
-  add('bed',103,172,180)
-  for (const x of [55,151]) {
+  const bedCenter=index?103:94
+  add('rug',bedCenter,147,0,{w:120,d:96})
+  add('bed',bedCenter,172,180)
+  for (const x of [bedCenter-47,bedCenter+47]) {
     add('nightstand',x,206,180)
     add('tablelamp',x,206,180,{lift:24})
   }
   if(!index){
-    add('plant',22,195)
-    add('cornerdesk',345,187,180,{flipped:true})
-    add('chair',331,174,0)
-    add('desk',278,145,90,{w:42,d:22})
-    add('chair',301,145,270)
-    add('bike',447,139)
-    add('weights',422,197)
-    add('gymbench',473,183)
+    add('bench',94,118,0,{color:'#ad9075'})
+    add('cornerdesk',351,185,270)
+    add('chair',341,173,90)
+    add('desk',278,135,90,{w:42,d:22})
+    add('chair',302,135,270)
+    add('plant',283,199,0,{w:25,d:25,h:52})
+    add('rug',450,193,0,{name:'Bike mat',w:72,d:36,h:.25,color:'#59605b'})
+    add('bike',450,193,270)
+    add('weights',478,83)
+    add('gymbench',460,137)
   } else {
     add('desk',16,157,90)
     add('chair',40,153,270)

@@ -6,7 +6,7 @@ You can also [download the standalone HTML](https://github.com/kevinhli/601-S-El
 
 ## Try a layout
 
-- **Hosting** keeps the main floor open for guests. The queen bed is in the primary bedroom, both workstations fit in the loft, and the second bedroom is a gym. Select the HÄRLANDA, open the sleeper and move the coffee table aside. Flip the chaise to compare clearances.
+- **Hosting** faces the HÄRLANDA toward the fireplace and a TV on the adjacent wall. A low side table keeps the window view open. The main table seats six, with a breakfast table for two in the kitchen. Open the sleeper and choose **Move coffee table aside** to tuck it by the chaise. Upstairs, the primary bedroom has a queen bed and bench, the loft has two workstations, and the second bedroom is a gym.
 - **Overnight guests** adds a full bed in the second bedroom, moves the gym into the loft and separates the desks.
 - **Empty home** keeps the architecture and built-ins. Add pieces at your own dimensions.
 

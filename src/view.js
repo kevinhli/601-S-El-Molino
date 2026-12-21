@@ -45,7 +45,7 @@ function pieceObject(i) {
   const model=buildFurniture(i)
   g.add(model)
   if(!i.lift && i.type!=='rug') {
-    const round=['plant','coffee','side','lamp','swivel'].includes(i.type)
+    const round=['plant','coffee','side','lamp','swivel','round'].includes(i.type)
     const s=shade(i.w*(i.type==='plant'?.5:.95), i.d*(i.type==='sofa'?.63:i.type==='plant'?.5:.94),.25,3.4,false,round)
     s.position.set(0,.61,i.type==='sofa'?-i.d*.19:0)
     g.add(s)
@@ -145,7 +145,7 @@ export function createView(canvas, callbacks) {
   }
 
   function reset(){
-    yaw=plan?0:level===4?.52:level===3?-.48:-.535
+    yaw=plan?0:level===4?.52:level===3?-.48:level===1?.5:-.535
     elevation=plan?Math.PI/2:.79
     center=V(level===3?104:level===4?110:247.5,plan?0:39,level===4?116:108.5)
     zoom=1

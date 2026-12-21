@@ -163,7 +163,7 @@ class Assembly {
       center.z = bounds.min.z + size.z / 2
     }
     if (type === 'coffee') size.y = 18
-    if (type === 'dining') size.y = 30
+    if (type === 'dining' || type === 'round') size.y = 30
     for (const { geometry } of group.children) {
       geometry.translate(-center.x, -bounds.min.y, -center.z)
       geometry.scale(w / size.x, h / size.y, d / size.z)
@@ -270,6 +270,20 @@ function dining(m) {
   for (let i = 0; i < 5; i++) {
     const a = TAU * i / 5
     m.ball(2.43 * Math.sin(a), 31.4, 2.43 * Math.cos(a), 2.7, 2.2, 2.4, ['#c7a43e', '#9c9b4e', '#d8b754'][i % 3])
+  }
+}
+
+function breakfast(m) {
+  // A pedestal keeps the two chairs clear of table legs in the kitchen.
+  m.lathe(0, 0, 0, [[0,0],[10,0],[10.6,.7],[10.4,1.4],[8,2],[4,4],[3,7],
+    [2.5,25],[4.5,27],[9,28.4],[0,28.4]], tint(m.c,-.1), 'wood')
+  m.lathe(0, 0, 0, [[0,28],[15.8,28],[17,29],[17,29.7],[16.65,30],[0,30]], m.c, 'wood')
+  for (const s of sides) {
+    const x=s*3,z=s*8
+    m.disk(x,30.16,z,3.6,.32,linen)
+    m.lathe(x,30.28,z,[[0,0],[1.45,0],[1.9,2.9],[1.65,2.9],[1.35,.5],[0,.5]],porcelain)
+    m.disk(x,32.78,z,1.65,.1,'#533725')
+    m.add(new T.TorusGeometry(.86,.21,8,16),x+s*1.93,31.8,z,porcelain)
   }
 }
 
@@ -705,6 +719,7 @@ function laundry(m, { type, color }) {
 }
 
 const builders = {
+  round: breakfast,
   washer: laundry, dryer: laundry,
   bistro, patiochair, planter, bins,
   sofa, swivel, coffee, side, dining, chair, bed, bench, cat, plant, rug, desk,

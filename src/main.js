@@ -70,16 +70,19 @@ function edit(fn){
 }
 function bad(i){return conflicts(i,items)}
 function clampItem(i){ Object.assign(i,constrain(i)) }
+function tabletopItem(i){
+  return i.type==='tablelamp'||i.type==='tv'||(i.type==='plant'&&Math.max(i.w,i.d)<=14)
+}
 function supportingTable(i){
-  if(!['tablelamp','tv'].includes(i.type))return
+  if(!tabletopItem(i))return
   return items.find(o=>{
-    if(o.floor!==i.floor||o.id===i.id||!['nightstand','console','dresser','desk','side','coffee','dining','bistro'].includes(o.type))return false
+    if(o.floor!==i.floor||o.id===i.id||!['nightstand','console','dresser','desk','side','coffee','dining','bistro','round'].includes(o.type))return false
     const a=o.angle*Math.PI/180,x=i.x-o.x,z=i.z-o.z
     return Math.abs(x*Math.cos(a)-z*Math.sin(a))<o.w/2 && Math.abs(z*Math.cos(a)+x*Math.sin(a))<o.d/2
   })
 }
 function surface(i){
-  if(!['tablelamp','tv'].includes(i.type))return
+  if(!tabletopItem(i))return
   const support=supportingTable(i)
   i.lift=support?support.lift+support.h:0
 }
@@ -368,7 +371,7 @@ function help(){
       <span>Exit tool</span><span>Esc</span>
     </div>
     <h3>Planning for guests</h3>
-    <p>Try the Hosting layout. Open the HÄRLANDA and move the coffee table aside. The alternative layout makes room for a guest bed. Choose Storage for editable suggestions on each floor.</p>
+    <p>Hosting seats six in the living area and two at the kitchen table. Select the HÄRLANDA to open the sleeper, then use Move coffee table aside. The Overnight guests layout puts a full bed upstairs.</p>
     <p>Drag a TV or small lamp over a supported table to set its height. A mounted TV snaps to nearby walls. Hold Alt while dragging to bypass snapping.</p>
     <h3>How close is the model?</h3>
     <p>Room labels follow the supplied plan. Walls, fittings, door openings, outdoor spaces and garage sizes are estimates based on the plan, an indoor walkthrough and the <a target="_blank" rel="noreferrer" href="https://www.redfin.com/CA/Pasadena/601-S-El-Molino-Ave-91106/home/7189268">listing photos</a>. The front and rear outdoor areas are shown together for convenience.</p>
@@ -497,7 +500,15 @@ function run(action,value,b){
     case 'snap':change(nearestWall(i));break
     case 'clear-table':
       edit(()=>{
-        for(const t of items.filter(o=>o.type==='coffee'&&o.floor===floor&&bad(o).includes(i.name)))place(t)
+        for(const t of items.filter(o=>o.type==='coffee'&&o.floor===floor&&bad(o).includes(i.name))){
+          // Park beyond the chaise so the aisle at the foot of the bed stays open.
+          const a=i.angle*Math.PI/180
+          const u=(i.flipped?-1:1)*i.w*.33
+          const v=i.d/2+Math.max(t.w,t.d)/2+11
+          const p={...t,x:i.x+u*Math.cos(a)+v*Math.sin(a),z:i.z-u*Math.sin(a)+v*Math.cos(a)}
+          if(!bad(p).length)Object.assign(t,p)
+          else place(t)
+        }
       });break
   }
 }

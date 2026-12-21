@@ -1,6 +1,6 @@
 // Plan coordinates and elevations are in inches. +Z is the front of each item.
 const rad = Math.PI / 180
-const round = new Set(['coffee', 'side', 'swivel', 'lamp', 'tablelamp', 'plant', 'pendant', 'bistro'])
+const round = new Set(['coffee', 'side', 'swivel', 'lamp', 'tablelamp', 'plant', 'pendant', 'bistro', 'round'])
 const clamp = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v))
 
 function box(x, z, w, d, angle = 0) {

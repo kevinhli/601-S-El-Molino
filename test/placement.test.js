@@ -115,3 +115,28 @@ test('starter layouts have no overlapping furniture or fixture warnings', () => 
     }
   })
 })
+
+test('hosting faces the TV beside the hearth and keeps the window and traffic routes open', () => {
+  const furniture = preset().filter(p=>p.floor===1)
+  const find = type => furniture.find(p=>p.type===type)
+  const tv=find('mounted'), consoleTable=find('console'), couch=find('sofa')
+  assert.equal(couch.angle,180)
+  assert.equal(tv.angle,0)
+  assert.equal(consoleTable.x,tv.x)
+  assert.ok(consoleTable.x-consoleTable.w/2>=50 && consoleTable.x+consoleTable.w/2<=120)
+  assert.ok(Math.abs(couch.x-tv.x)<tv.w/2)
+  assert.equal(furniture.filter(p=>p.type==='chair' && p.x<324).length,6)
+  const extended=furniture.map(p=>p===couch?{...p,open:true}:p)
+  assert.deepEqual(conflicts(extended.find(p=>p.type==='sofa'),extended),['Coffee table'])
+
+  // Use virtual boxes to check clear floor area in inches. Flat rugs are walkable.
+  for (const [x,z,w,d] of [
+    [141,48,36,90],    // inside the entry
+    [271,77,296,36],   // across the stairs and coat closet into the kitchen
+    [473,166,40,90],   // patio slider
+    [8,165,16,81],     // along the picture window
+  ]) assert.deepEqual(conflicts({...item,x,z,w,d,h:60,id:'aisle'},extended),[])
+  const atWindow=furniture.filter(p=>p.x<40 && p.z>=125)
+  assert.ok(atWindow.some(p=>p.type==='side'))
+  assert.ok(atWindow.every(p=>p.h+p.lift<=32))
+})
